@@ -64,26 +64,20 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-03T09:44:35.930Z",
+  "updatedAt": null,
   "site": {
-    "name": "محرك الالاللالالا",
-    "brand": "محرك الالاللالالا",
+    "name": "محرك مصران",
+    "brand": "محرك مصران",
     "logoUrl": "",
     "supportPhone": "",
-    "floatButtons": {
-      "phone": "",
-      "youtube": "",
-      "facebook": "",
-      "intro": "",
-      "custom": []
-    },
+    "floatButtons": {"phone":"","youtube":"","facebook":"","intro":"","custom":[]},
     "paymentText": "",
     "engine": {
       "name": "Hawa Engine",
-      "version": "",
+      "description": "",
       "downloadUrl": "",
-      "thumbUrl": "",
-      "description": ""
+      "version": "",
+      "thumbUrl": ""
     },
     "news": [],
     "home": {
@@ -109,34 +103,19 @@ window.SITE_DATA = {
       "f2Text": "فيسبوك ويوتيوب.",
       "f3Title": "المحرك",
       "f3Text": "تحميل مباشر."
-    },
-    "engineDemoUrl": "hawa/index.html"
+    }
   },
   "products": [],
   "content": {
     "facebook": [],
-    "youtube": [
-      {
-        "id": "yt-w8w92qu",
-        "title": "بيبيب",
-        "description": "يبسبيبي",
-        "videoUrl": "ببيبي",
-        "url": "ببيبي",
-        "thumbUrl": "بيبب",
-        "files": [],
-        "createdAt": "2026-12-03T09:09:00.572Z",
-        "status": "visible"
-      }
-    ]
+    "youtube": []
   },
   "playlists": [],
   "activations": [],
   "entitlements": {},
   "paymentText": "",
   "site_float_placeholder": true,
-  "storeFilters": [],
-  "gameFilters": [],
-  "producers": []
+  "storeFilters": []
 };
 </script>
 <script>
@@ -851,7 +830,7 @@ function setupNavScrollHide(){
 function initChrome(){
   try{ wireGoldenDownloads(document); }catch(e){}
 
-  applyBrand(); renderUserChip(); renderFloatButtons(); renderFloatButtons(); markNav(); wireNav(); setupNavScrollHide();
+  applyBrand(); renderUserChip(); renderFloatButtons(); markNav(); wireNav(); setupNavScrollHide();
   /* consent disabled */
   var tg=document.getElementById('navToggle');
   if(tg) tg.onclick=function(){document.getElementById('navLinks').classList.toggle('open');setTimeout(markNav,40);};
@@ -907,36 +886,6 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 
 
-
-<!-- Ad: fixed top-left -->
-<style>
-#adCornerTL{
-  position:fixed !important;
-  top:8px !important;
-  left:8px !important;
-  z-index:1080 !important;
-  width:1px;height:1px;overflow:visible;
-}
-@media(max-width:600px){
-  #adCornerTL{ top:auto !important; bottom:88px !important; left:6px !important; }
-}
-</style>
-<div id="adCornerTL"></div>
-<script>
-(function(){
-  function inject(){
-    var s=document.createElement('script');
-    s.src='https://pl31367591.profitableratecpmnetwork.com/94/b5/bb/94b5bb49400f0d6044fee1958f158123.js';
-    s.async=true;
-    s.setAttribute('data-cfasync','false');
-    var box=document.getElementById('adCornerTL');
-    (box||document.body).appendChild(s);
-  }
-  // تأخير بسيط 2 ثانية
-  if(document.readyState==='complete') setTimeout(inject,2000);
-  else window.addEventListener('load', function(){ setTimeout(inject,2000); });
-})();
-</script>
 
 <script>
 
