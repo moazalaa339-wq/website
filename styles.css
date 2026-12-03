@@ -2294,3 +2294,21 @@ img, video, iframe, svg {
   .float-stack-bl{ left: 10px !important; }
   .float-stack-br{ right: 10px !important; }
 }
+
+/* ===== صور المنتج في نافذة العرض: تظهر كاملة بدون قص (آخر تعديل) ===== */
+.gallery-wrap{ background:#1a1410 !important; }
+.gallery-main{
+  width:100% !important;
+  height:min(70vh, 460px) !important;
+  object-fit:contain !important;
+  background:#1a1410;
+}
+.gallery-thumbs{ justify-content:flex-start; }
+.gallery-thumbs img{
+  width:64px !important;
+  height:64px !important;
+  object-fit:contain !important;
+  background:#1a1410;
+  padding:3px;
+  flex:0 0 auto;
+}
