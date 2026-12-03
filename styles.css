@@ -2312,3 +2312,37 @@ img, video, iframe, svg {
   padding:3px;
   flex:0 0 auto;
 }
+
+
+/* ===== المتجر: الفلاتر والأسعار تتفتح وتتقفل في الموبايل بدل ما تفضل ثابتة ===== */
+.filters-toggle{
+  display:none;
+  width:100%;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  margin:0 0 .75rem;
+  padding:.65rem 1rem;
+  border-radius:14px;
+  border:1px solid rgba(201,162,39,.55);
+  background:linear-gradient(135deg,#f3dc7a,#c9a227);
+  color:#1a1410;
+  font-weight:700;
+  font-size:.95rem;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(201,162,39,.25);
+}
+.filters-toggle .ft-chev{ transition:transform .25s; font-size:.8rem; }
+.filters-toggle.is-open .ft-chev{ transform:rotate(180deg); }
+@media (max-width: 900px){
+  .filters-toggle{ display:flex; }
+  .filter-col{
+    position:static !important;
+    top:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
+    display:none !important;
+    margin-bottom:.75rem;
+  }
+  .filter-col.open{ display:block !important; }
+}

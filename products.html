@@ -36,6 +36,7 @@
 <ul class="nav nav-pills justify-content-center gap-2 mb-3" id="storeTypeTabs" style="display:none">
   <li class="nav-item"><a class="nav-link active" id="tabProducts" href="products.html"><i class="fas fa-box me-1"></i>المنتجات</a></li>
 </ul>
+<button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="storeFilters"><i class="fas fa-sliders-h"></i> <span>الفلاتر والأسعار</span> <i class="fas fa-chevron-down ft-chev"></i></button>
 <div class="content-layout">
   <div>
     <div class="row g-3" id="grid"></div>
@@ -51,7 +52,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-03T13:14:28.029Z",
+  "updatedAt": "2026-12-03T15:47:14.400Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -1380,5 +1381,16 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 })();
 
+</script>
+<script>
+(function(){
+  var b=document.getElementById('filtersToggle'), f=document.getElementById('storeFilters');
+  if(!b||!f) return;
+  b.addEventListener('click', function(){
+    var open=f.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.classList.toggle('is-open', open);
+  });
+})();
 </script>
 </body></html>
