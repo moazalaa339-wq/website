@@ -51,7 +51,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-03T12:20:26.739Z",
+  "updatedAt": "2026-12-03T12:33:45.870Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -991,16 +991,15 @@ document.addEventListener('DOMContentLoaded',function(){
     return getEffectivePrice(p) <= 0 && !p.offerEnabled;
   }
   function computePriceCap(){
+    // أعلى رقم سعر معروض في المتجر كله (السعر الأصلي والعرض)، والسلايدر بيبدأ من 0
     var max = 0;
     (SITE_DATA.products||[]).forEach(function(p){
       if(p.status==='hidden') return;
-      var pr = getEffectivePrice(p);
-      if(pr > max) max = pr;
+      var vals = [Number(p.price)||0];
+      if(p.offerEnabled && p.offerPrice!=null && p.offerPrice!=='') vals.push(Number(p.offerPrice)||0);
+      vals.forEach(function(v){ if(v > max) max = v; });
     });
-    if(max < 10) max = 100;
-    // تقريب لأعلى
-    max = Math.ceil(max / 10) * 10;
-    return max;
+    return Math.max(1, Math.ceil(max));
   }
 
   function allProducts(kind){
@@ -1034,9 +1033,9 @@ document.addEventListener('DOMContentLoaded',function(){
     }
     if(priceMode === 'free'){
       list = list.filter(function(p){ return isProductFree(p); });
-    } else if(priceMode === 'paid'){
+    } else {
       list = list.filter(function(p){
-        if(isProductFree(p)) return false;
+        if(priceMode === 'paid' && isProductFree(p)) return false;
         var pr = getEffectivePrice(p);
         return pr >= priceMin && pr <= priceMax;
       });
@@ -1062,7 +1061,7 @@ document.addEventListener('DOMContentLoaded',function(){
     html += '<label class="filter-chip '+(priceMode==='all'?'on':'')+'"><input type="radio" name="priceMode" value="all" '+(priceMode==='all'?'checked':'')+'> الكل</label>';
     html += '<label class="filter-chip '+(priceMode==='free'?'on':'')+'"><input type="radio" name="priceMode" value="free" '+(priceMode==='free'?'checked':'')+'> مجاني</label>';
     html += '<label class="filter-chip '+(priceMode==='paid'?'on':'')+'"><input type="radio" name="priceMode" value="paid" '+(priceMode==='paid'?'checked':'')+'> مدفوع</label>';
-    if(priceMode==='paid'){
+    if(priceMode!=='free'){
       html += '<div class="price-range-box mt-2">'+
         '<div class="d-flex justify-content-between small mb-1"><span>من: <strong id="priceMinLbl">'+priceMin+'</strong></span><span>إلى: <strong id="priceMaxLbl">'+priceMax+'</strong></span></div>'+
         '<input type="range" id="priceMinRange" class="form-range price-range" min="0" max="'+priceCap+'" value="'+priceMin+'">'+
@@ -1083,7 +1082,7 @@ document.addEventListener('DOMContentLoaded',function(){
       inp.onchange=function(){
         if(!inp.checked) return;
         priceMode = inp.value;
-        if(priceMode==='paid'){ priceCap=computePriceCap(); priceMin=0; priceMax=priceCap; }
+        priceCap=computePriceCap(); if(priceMax > priceCap || !priceMax) priceMax=priceCap; if(priceMin > priceMax) priceMin=0;
         page=1; renderFilters(); render();
       };
     });
