@@ -1581,13 +1581,11 @@ img, video, iframe, svg {
 
 .home-gallery{padding:2.5rem 0 3.5rem;background:#efead6}
 .home-gal-item{
-  display:block;text-decoration:none;color:inherit;border-radius:16px;overflow:hidden;
-  border:2.5px solid #c9a227;background:#fffdf8;
-  transition:transform .3s, box-shadow .3s;height:100%;
+  display:block;border-radius:16px;overflow:hidden;
+  border:2.5px solid #c9a227;background:#fffdf8;height:100%;cursor:default;
 }
-.home-gal-item:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(201,162,39,.22);color:inherit}
 .home-gal-img{
-  height:140px;background:#1a1410 center/cover no-repeat;
+  height:160px;background:#1a1410 center/cover no-repeat;
 }
 .home-gal-cap{padding:.75rem .9rem;font-weight:700;font-size:.9rem;color:#1a1410;text-align:center}
 
@@ -2196,3 +2194,23 @@ img, video, iframe, svg {
 }
 /* parent must be positioning context while sticky */
 .news-ribbon{ position: sticky !important; }
+
+
+/* ===== إصلاح تعارض الأزرار العائمة (آخر تحديث — يطغى على القواعد السابقة) ===== */
+/* في RTL الـ flex-start بيتقلب لليمين؛ نخلي كل الأزرار والليبلات على محور واحد */
+.float-stack-bl, .float-stack-br,
+.float-hawa-wrap, .float-intro-wrap { align-items:center !important; }
+/* زر الديمو والأزرار الباقية فوق بعض بمسافة ثابتة */
+.float-stack-bl { gap:.55rem !important; }
+.float-hawa-wrap { margin:0 !important; }
+/* الموبايل: شريط الحساب تحت خالص، والأزرار العائمة فوقه بمسافة */
+@media (max-width:600px){
+  .user-chip{
+    top:auto !important; left:8px !important; right:8px !important;
+    bottom:max(10px, env(safe-area-inset-bottom)) !important;
+    width:auto !important; max-width:none !important;
+  }
+  #floatBL, #floatBR, .float-stack-bl, .float-stack-br{
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 84px) !important;
+  }
+}
