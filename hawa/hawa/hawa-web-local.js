@@ -1113,7 +1113,13 @@
         return libraryImport({ name: g.name, playNet: 'offline', gameJson: g });
       })
       .then(function (r) {
-        if (r && r.ok) { try { localStorage.setItem(PART2_SEED_KEY, '1'); } catch (_) {} }
+        if (r && r.ok) {
+          try { localStorage.setItem(PART2_SEED_KEY, '1'); } catch (_) {}
+          // لو صفحة «ألعابي» مفتوحة، حدّث القائمة عشان اللعبة تظهر من غير ريفريش
+          setTimeout(function () {
+            try { if (typeof global.refreshList === 'function') global.refreshList({ forceMsg: false }); } catch (_) {}
+          }, 300);
+        }
       })
       .catch(function () {});
   }
