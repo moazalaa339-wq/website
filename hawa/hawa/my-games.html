@@ -1013,7 +1013,7 @@ input[type=file]{display:none}
             '<div class="card-acts">' +
               '<button type="button" class="btn-teal btn-play" data-id="' + esc(g.id) + '" data-net="' + (isOnline ? 'online' : 'offline') + '">' + (isOnline ? '🌐 ادخل الأونلاين' : '▶ العب الآن') + '</button>' +
               '<button type="button" class="btn-about" data-id="' + esc(g.id) + '">ℹ عن اللعبة</button>' +
-              '<button type="button" class="btn-del btn-delete" data-id="' + esc(g.id) + '" data-name="' + esc(g.name || g.id) + '">حذف</button>' +
+              (g.builtin ? '' : '<button type="button" class="btn-del btn-delete" data-id="' + esc(g.id) + '" data-name="' + esc(g.name || g.id) + '">حذف</button>') +
             '</div>' +
           '</div>'
         );

@@ -552,7 +552,7 @@
 
   /* ================= المكتبة (الألعاب) ================= */
 
-  function scanLibrary() {
+  function scanUserLibrary() {
     var nets = ['offline', 'online'];
     return Promise.all(nets.map(function (net) {
       return FS.list(LIB + '/' + net).then(function (items) {
@@ -587,6 +587,60 @@
         var list = games.filter(Boolean);
         list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
         return list;
+      });
+    });
+  }
+
+  /* ===== الألعاب الأساسية: ملفات ثابتة جوه المحرك ===== */
+  /* بتتقري من الملف كل مرة (مش من تخزين المتصفح)، وماينفعش تتحذف من الواجهة */
+  var BUILTIN_GAMES = [
+    { id: 'builtin-parkour-trial', file: 'parkour-trial.json', trial: true },
+    { id: 'builtin-parkour-part2', file: 'parkour-part2.json', trial: false }
+  ];
+  function builtinById(id) {
+    for (var i = 0; i < BUILTIN_GAMES.length; i++) if (BUILTIN_GAMES[i].id === id) return BUILTIN_GAMES[i];
+    return null;
+  }
+  function loadBuiltinJson(b) {
+    return fetch(new URL(b.file, loc.href).href, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (g) {
+        if (!g || typeof g !== 'object') return null;
+        if (b.trial) { g.progressEnabled = false; g.progressScripts = []; g.progressFolders = {}; }
+        return g;
+      })
+      .catch(function () { return null; });
+  }
+  function builtinData() {
+    return Promise.all(BUILTIN_GAMES.map(function (b) {
+      return loadBuiltinJson(b).then(function (g) {
+        if (!g) return null;
+        var thumb = (typeof g.thumbnail === 'string' && g.thumbnail.indexOf('data:image') === 0) ? g.thumbnail : '';
+        return {
+          canon: JSON.stringify(g),
+          entry: {
+            id: b.id, name: g.name || b.id, playNet: 'offline', fileName: 'game.json',
+            folderName: b.id, relPath: 'builtin/' + b.id,
+            progressEnabled: false, description: g.description != null ? String(g.description) : '',
+            thumbnail: thumb, storeFileId: '', createdAt: 0, builtin: true
+          }
+        };
+      });
+    })).then(function (list) { return list.filter(Boolean); });
+  }
+
+  function scanLibrary() {
+    return Promise.all([scanUserLibrary(), builtinData()]).then(function (r) {
+      var userGames = r[0], bd = r[1];
+      return Promise.all(userGames.map(function (g) {
+        var same = bd.filter(function (x) { return x.entry.name === g.name && g.playNet === 'offline'; })[0];
+        if (!same) return g;
+        // نسخة طبق الأصل من لعبة أساسية (اتضافت تلقائي قبل كده): بتتخفي من القائمة بس، والملف نفسه ما بيتمسّش
+        return FS.readJson(LIB + '/' + g.relPath + '/game.json').then(function (gd) {
+          return (gd && JSON.stringify(gd) === same.canon) ? null : g;
+        });
+      })).then(function (kept) {
+        return bd.map(function (x) { return x.entry; }).concat(kept.filter(Boolean));
       });
     });
   }
@@ -631,6 +685,7 @@
   function libraryDelete(id) {
     return findGame(id).then(function (g) {
       if (!g) return { ok: false, error: 'اللعبة غير موجودة' };
+      if (g.builtin) return { ok: false, error: 'دي لعبة أساسية في المحرك ومتتحذفش' };
       return FS.removeTree(LIB + '/' + g.relPath).then(function () { return { ok: true }; });
     });
   }
@@ -740,9 +795,12 @@
     var net = mode === 'online' ? 'online' : 'offline';
     return findGame(id).then(function (g) {
       if (!g) return { ok: false, error: 'اللعبة غير موجودة' };
+      var gameP = g.builtin
+        ? loadBuiltinJson(builtinById(g.id))
+        : FS.readJson(LIB + '/' + g.relPath + '/game.json');
       return Promise.all([
-        FS.readJson(LIB + '/' + g.relPath + '/game.json'),
-        progressFile ? FS.readJson(progDir(g) + '/' + progressFile) : Promise.resolve(null)
+        gameP,
+        (progressFile && !g.builtin) ? FS.readJson(progDir(g) + '/' + progressFile) : Promise.resolve(null)
       ]).then(function (r) {
         var gameData = r[0];
         var prog = unwrapProgress(r[1]);
@@ -1084,48 +1142,6 @@
     else setupTrialFeatures();
   }
 
-  /* ===== لعبة تجريبية جاهزة في المكتبة الأوفلاين (تتضاف مرة واحدة) ===== */
-  var TRIAL_SEED_KEY = 'hawa.web.seed.parkour-trial.v1';
-  function seedTrialGame() {
-    try { if (localStorage.getItem(TRIAL_SEED_KEY)) return; } catch (_) { return; }
-    fetch(new URL('parkour-trial.json', loc.href).href, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (g) {
-        if (!g) return null;
-        // مفيش تقدم في النسخة دي (حماية إضافية حتى لو الملف اتعدّل)
-        g.progressEnabled = false; g.progressScripts = []; g.progressFolders = {};
-        return libraryImport({ name: g.name, playNet: 'offline', gameJson: g });
-      })
-      .then(function (r) {
-        if (r && r.ok) { try { localStorage.setItem(TRIAL_SEED_KEY, '1'); } catch (_) {} }
-      })
-      .catch(function () {});
-  }
-
-  /* ===== باركور كرتوني ممتع الجزء الثاني: تتضاف مرة واحدة للمكتبة الأوفلاين (من غير ما تلمس أي لعبة موجودة) ===== */
-  var PART2_SEED_KEY = 'hawa.web.seed.parkour-part2.v1';
-  function seedPart2Game() {
-    try { if (localStorage.getItem(PART2_SEED_KEY)) return; } catch (_) { return; }
-    fetch(new URL('parkour-part2.json', loc.href).href, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (g) {
-        if (!g) return null;
-        return libraryImport({ name: g.name, playNet: 'offline', gameJson: g });
-      })
-      .then(function (r) {
-        if (r && r.ok) {
-          try { localStorage.setItem(PART2_SEED_KEY, '1'); } catch (_) {}
-          // لو صفحة «ألعابي» مفتوحة، حدّث القائمة عشان اللعبة تظهر من غير ريفريش
-          setTimeout(function () {
-            try { if (typeof global.refreshList === 'function') global.refreshList({ forceMsg: false }); } catch (_) {}
-          }, 300);
-        }
-      })
-      .catch(function () {});
-  }
-
   setupShell();
   runPendingProjectOpen();
-  setTimeout(seedTrialGame, 1500);
-  setTimeout(seedPart2Game, 3000);
 })(window);
