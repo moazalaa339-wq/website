@@ -31,9 +31,11 @@
 <div class="flex-grow-1">
 <h1 class="h3 mb-1" id="engName">المحرك</h1>
 <span class="badge bg-warning text-dark mb-2" id="engVer">—</span>
-<p id="engDesc" class="engine-desc desc-links"></p>
 <a href="#" class="btn btn-primary-custom text-dark btn-lg d-none" id="engDl"><i class="fas fa-download me-1"></i>تحميل المحرك</a>
+<span class="btn btn-lg ms-2 disabled" style="background:#2a2a2a;color:#bbb;border:1px dashed #666;border-radius:12px;cursor:default"><i class="fab fa-google-play me-1"></i>قريباً على Google Store</span>
+<a href="#" target="_blank" rel="noopener" class="btn btn-lg ms-2 mt-2 d-none" id="engWin" style="background:#1e88e5;border:0;color:#fff;font-weight:800;border-radius:12px"><i class="fab fa-windows me-1"></i>تحميل المحرك لـ Windows</a>
 <a href="hawa/index.html" class="btn btn-lg ms-2" id="engDemoBtn" style="background:linear-gradient(135deg,#2de2c4,#14b8a0);border:0;color:#06120f;font-weight:800;border-radius:12px"><i class="fas fa-gamepad me-1"></i>جرب Hawa Engine (demo)</a>
+<a href="#" target="_blank" rel="noopener" class="btn btn-lg ms-2 mt-2 d-none" id="engVideo" style="border:2px solid #e8c547;color:#e8c547;font-weight:800;border-radius:12px"><i class="fas fa-play-circle me-1"></i>شاهد فيديو شرح التنصيب والتفعيل</a>
 </div>
 </div>
 </div></main>
@@ -44,7 +46,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-03T15:47:14.400Z",
+  "updatedAt": "2026-12-04T09:50:48.246Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -63,7 +65,9 @@ window.SITE_DATA = {
       "version": "",
       "downloadUrl": "",
       "thumbUrl": "",
-      "description": ""
+      "description": "",
+      "videoUrl": "",
+      "winUrl": ""
     },
     "news": [],
     "home": {
@@ -971,9 +975,10 @@ document.addEventListener('DOMContentLoaded',function(){
   var e=(SITE_DATA.site&&SITE_DATA.site.engine)||{};
   document.getElementById('engName').textContent=e.name||'المحرك';
   document.getElementById('engVer').textContent=e.version?('الإصدار: '+e.version):'—';
-  document.getElementById('engDesc').innerHTML=linkify(e.description||'');
+  var vEl=document.getElementById('engVideo'); if(vEl && e.videoUrl){ vEl.href=e.videoUrl; vEl.classList.remove('d-none'); }
   var th=document.getElementById('engThumb');
   if(e.thumbUrl){ th.src=driveView(e.thumbUrl); th.classList.remove('d-none'); }
+  var wEl=document.getElementById('engWin'); if(wEl && e.winUrl){ wEl.href=driveDl(e.winUrl); wEl.classList.remove('d-none'); try{ wireGoldenDownloads(document); }catch(err){} }
   if(e.downloadUrl){ var b=document.getElementById('engDl'); b.href=driveDl(e.downloadUrl); b.classList.remove('d-none'); try{ b._goldDl=0; wireGoldenDownloads(document); }catch(err){} }
 });
 
