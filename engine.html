@@ -31,9 +31,9 @@
 <div class="flex-grow-1">
 <h1 class="h3 mb-1" id="engName">المحرك</h1>
 <span class="badge bg-warning text-dark mb-2" id="engVer">—</span>
-<a href="#" class="btn btn-primary-custom text-dark btn-lg d-none" id="engDl"><i class="fas fa-download me-1"></i>تحميل المحرك</a>
+<a href="#" class="btn btn-primary-custom text-dark btn-lg d-none" id="engDl" data-dl-title="تحميل APK للأندرويد"><i class="fab fa-android me-1"></i>تحميل APK للأندرويد</a>
 <span class="btn btn-lg ms-2 disabled" style="background:#2a2a2a;color:#bbb;border:1px dashed #666;border-radius:12px;cursor:default"><i class="fab fa-google-play me-1"></i>قريباً على Google Store</span>
-<a href="#" target="_blank" rel="noopener" class="btn btn-lg ms-2 mt-2 d-none" id="engWin" style="background:#1e88e5;border:0;color:#fff;font-weight:800;border-radius:12px"><i class="fab fa-windows me-1"></i>تحميل المحرك لـ Windows</a>
+<a href="#" target="_blank" rel="noopener" class="btn btn-lg ms-2 mt-2 d-none" id="engWin" data-dl-title="تحميل المحرك لـ Windows" style="background:#1e88e5;border:0;color:#fff;font-weight:800;border-radius:12px"><i class="fab fa-windows me-1"></i>تحميل المحرك لـ Windows</a>
 <a href="hawa/index.html" class="btn btn-lg ms-2" id="engDemoBtn" style="background:linear-gradient(135deg,#2de2c4,#14b8a0);border:0;color:#06120f;font-weight:800;border-radius:12px"><i class="fas fa-gamepad me-1"></i>جرب Hawa Engine (demo)</a>
 <a href="#" target="_blank" rel="noopener" class="btn btn-lg ms-2 mt-2 d-none" id="engVideo" style="border:2px solid #e8c547;color:#e8c547;font-weight:800;border-radius:12px"><i class="fas fa-play-circle me-1"></i>شاهد فيديو شرح التنصيب والتفعيل</a>
 </div>
@@ -46,7 +46,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-05T07:17:22.252Z",
+  "updatedAt": "2026-12-05T07:24:48.679Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -299,7 +299,8 @@ function silentUrlDownload(url, filename){
     setTimeout(function(){ try{ ifr.remove(); }catch(e){} }, 60000);
   }catch(e){}
 }
-function guessFilename(url, title){
+function guessFilename(url, title, fname){
+  if(fname) return String(fname).replace(/[\\/:*?"<>|]+/g,'_').trim();
   if(title){
     var t=String(title).replace(/[\\/:*?"<>|]+/g,'_').trim();
     if(t && t!=='تحميل' && t.indexOf('fa-')<0) return t;
@@ -324,11 +325,11 @@ function driveDirectUrl(u){
   return u;
 }
 /** نافذة تحميل ذهبية — بدون التنقل لأي رابط */
-function goldenDownload(url, title){
+function goldenDownload(url, title, fname){
   if(!url){ if(typeof toast==='function') toast('لا يوجد رابط تحميل'); return; }
   var raw=url;
   url=driveDirectUrl(url);
-  var name=guessFilename(url, title);
+  var name=guessFilename(url, title, fname);
   var bg=ensureDlModal();
   document.getElementById('dlModalTitle').textContent='جاري التحميل';
   document.getElementById('dlModalSub').textContent=title||name;
@@ -428,7 +429,7 @@ function wireGoldenDownloads(root){
       var title=(a.getAttribute('data-dl-title')||a.getAttribute('title')||'').replace(/\s+/g,' ').trim();
       if(!title) title=(a.textContent||'').replace(/\s+/g,' ').trim();
       if(title.length>60) title=title.slice(0,57)+'…';
-      goldenDownload(u, title);
+      goldenDownload(u, title, a.getAttribute('data-dl-name')||'');
     });
   });
 }
@@ -978,7 +979,7 @@ document.addEventListener('DOMContentLoaded',function(){
   var th=document.getElementById('engThumb');
   if(e.thumbUrl){ th.src=driveView(e.thumbUrl); th.classList.remove('d-none'); }
   var wEl=document.getElementById('engWin'); if(wEl && e.winUrl){ wEl.href=driveDl(e.winUrl); wEl.classList.remove('d-none'); try{ wireGoldenDownloads(document); }catch(err){} }
-  if(e.downloadUrl){ var b=document.getElementById('engDl'); b.href=driveDl(e.downloadUrl); b.classList.remove('d-none'); try{ b._goldDl=0; wireGoldenDownloads(document); }catch(err){} }
+  if(e.downloadUrl){ var b=document.getElementById('engDl'); b.href=driveDl(e.downloadUrl); b.setAttribute('data-dl-name', String(e.name||'Engine').replace(/[\\/:*?"<>|\s]+/g,'_')+'.apk'); b.classList.remove('d-none'); try{ b._goldDl=0; wireGoldenDownloads(document); }catch(err){} }
 });
 
 
