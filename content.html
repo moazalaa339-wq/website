@@ -55,7 +55,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-07T18:34:28.610Z",
+  "updatedAt": "2026-12-07T18:45:18.277Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -247,7 +247,19 @@ window.SITE_DATA = {
     }
   ],
   "content": {
-    "facebook": [],
+    "facebook": [
+      {
+        "id": "fb-4q7yibz",
+        "title": "لحلقه 1# في كورس تصميم وبرمجه لعبه اوفلاين او اونلاين من الهاتف او من الكمبيوتر  عنوان الحلقه: انشاء صفحه البدايه او الرئيسيه للعبه Main menu",
+        "description": ".",
+        "videoUrl": "https://www.facebook.com/share/v/1MfSekwf1w/",
+        "url": "https://www.facebook.com/share/v/1MfSekwf1w/",
+        "thumbUrl": "https://drive.google.com/file/d/1K_YKbkxcfToA2ylOEQO4y-YlsP8jLnCE/view?usp=sharing",
+        "files": [],
+        "createdAt": "2026-12-07T18:44:38.863Z",
+        "status": "visible"
+      }
+    ],
     "youtube": []
   },
   "playlists": [],
@@ -1029,7 +1041,15 @@ document.addEventListener('DOMContentLoaded',function(){
     var list=((SITE_DATA.content||{})[plat]||[]).filter(function(c){return c.status!=='hidden';});
     return list.slice().sort(function(a,b){ var ta=a.createdAt?Date.parse(a.createdAt):0, tb=b.createdAt?Date.parse(b.createdAt):0; return tb-ta; });
   }
-  function playlists(){ return (SITE_DATA.playlists||[]).filter(function(pl){return pl.active!==false && (pl.plat===plat || !pl.plat);}); }
+  function playlists(){
+    var here={}; ((SITE_DATA.content||{})[plat]||[]).forEach(function(c){ if(c.status!=='hidden') here[c.id]=1; });
+    return (SITE_DATA.playlists||[]).filter(function(pl){
+      if(pl.active===false) return false;
+      var ids=pl.itemIds||[];
+      if(ids.some(function(i){return here[i];})) return true; // فيها فيديو من المنصة الحالية (يشمل المختلطة)
+      return !ids.length && (pl.plat===plat || (!pl.plat && plat==='youtube'));
+    });
+  }
   function norm(s){
     return String(s||'').toLowerCase().replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
       .replace(/[ًٌٍَُِّْ]/g,'').replace(/[^\u0600-\u06FFa-z0-9\s_-]/g,' ').replace(/\s+/g,' ').trim();
