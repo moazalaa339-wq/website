@@ -13,6 +13,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style id="consent-disabled-flag">.consent-overlay{display:none!important;pointer-events:none!important;opacity:0!important}</style>
 <link href="styles.css?v=20260919d" rel="stylesheet">
+<style id="pl-panel-css">
+.content-layout.pl-layout{display:grid;grid-template-columns:1fr 240px !important;gap:1rem;align-items:start}
+.pl-layout .pl-main{grid-column:1;grid-row:1;min-width:0}
+.pl-layout .pl-panel{grid-column:2;grid-row:1}
+.pl-panel{background:#fffcf7;border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:.75rem !important;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.pl-panel .pl-head{font-weight:800;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.pl-panel .pl-count{margin-inline-start:auto;font-size:.72rem;opacity:.7}
+.pl-panel .filter-chip{justify-content:flex-start}
+.pl-panel .pl-n{margin-inline-start:auto;font-size:.72rem;opacity:.75}
+.pl-panel .pl-empty{font-size:.85rem;opacity:.7}
+.pl-row{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.55rem}
+.pl-row .filter-chip{margin-bottom:0 !important}
+.pl-open-btn{border:1px solid rgba(201,162,39,.45);background:#fff;border-radius:999px;font-size:.75rem;font-weight:700;padding:.2rem .6rem;cursor:pointer;color:#6b5210}
+.pl-open-btn:hover{background:linear-gradient(135deg,#e8c547,#c9a227);color:#1a1410}
+.pl-vlist{max-height:65vh;overflow:auto}
+.pl-vrow{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.pl-vnum{font-weight:800;min-width:1.5rem;text-align:center;opacity:.7}
+.pl-vtitle{flex:1;min-width:0;font-weight:600;line-height:1.5}
+.pl-vrow .btn{flex-shrink:0}
+.pl-sel-bar{margin-bottom:.75rem;padding:.5rem .75rem;border-radius:12px;background:rgba(201,162,39,.12);font-weight:700;font-size:.9rem}
+@media(max-width:900px){.content-layout.pl-layout{grid-template-columns:1fr !important}.pl-layout .pl-panel{grid-column:1;grid-row:1}.pl-layout .pl-main{grid-row:2}}
+</style>
 </head>
 <body>
 <header class="nav-wrap"><nav class="nav-pill" id="mainNav">
@@ -38,12 +60,13 @@
 <li class="nav-item"><a class="nav-link" id="tabFb" href="content.html?plat=facebook"><i class="fab fa-facebook me-1"></i>فيسبوك</a></li>
 <li class="nav-item"><a class="nav-link" id="tabYt" href="content.html?plat=youtube"><i class="fab fa-youtube me-1"></i>يوتيوب</a></li>
 </ul>
-<div class="content-layout">
-  <div>
+<button type="button" class="filters-toggle" id="plToggle"><i class="fas fa-list"></i> قوائم التشغيل <i class="fas fa-chevron-down ft-chev"></i></button>
+<div class="content-layout pl-layout">
+  <div class="pl-main">
     <div class="row g-3" id="grid"></div>
     <div class="pager" id="pager"></div>
   </div>
-  <aside class="filter-col" id="plFilters"></aside>
+  <aside class="filter-col pl-panel" id="plFilters"></aside>
 </div>
 </main>
 <div class="text-center small py-3" style="opacity:.8"><a href="privacy.html">سياسة الخصوصية</a> &nbsp;|&nbsp; <a href="support.html">اتصل بنا</a></div>
@@ -55,7 +78,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-07T18:45:18.277Z",
+  "updatedAt": "2026-12-07T18:51:55.592Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -1038,17 +1061,14 @@ document.addEventListener('DOMContentLoaded',function(){
   else { tabFb.classList.add('active','fb-active'); tabYt.classList.remove('active','yt-active'); }
 
   function sortedList(){
-    var list=((SITE_DATA.content||{})[plat]||[]).filter(function(c){return c.status!=='hidden';});
+    var list=((SITE_DATA.content||{})[plat]||[]).filter(function(c){return c.status!=='hidden';}).map(function(c){return Object.assign({_plat:plat},c);});
     return list.slice().sort(function(a,b){ var ta=a.createdAt?Date.parse(a.createdAt):0, tb=b.createdAt?Date.parse(b.createdAt):0; return tb-ta; });
   }
-  function playlists(){
-    var here={}; ((SITE_DATA.content||{})[plat]||[]).forEach(function(c){ if(c.status!=='hidden') here[c.id]=1; });
-    return (SITE_DATA.playlists||[]).filter(function(pl){
-      if(pl.active===false) return false;
-      var ids=pl.itemIds||[];
-      if(ids.some(function(i){return here[i];})) return true; // فيها فيديو من المنصة الحالية (يشمل المختلطة)
-      return !ids.length && (pl.plat===plat || (!pl.plat && plat==='youtube'));
-    });
+  function playlists(){ return (SITE_DATA.playlists||[]).filter(function(pl){ return pl.active!==false; }); }
+  function allVisible(){
+    var out=[], C=SITE_DATA.content||{};
+    ['youtube','facebook'].forEach(function(p){ (C[p]||[]).forEach(function(c){ if(c.status!=='hidden') out.push(Object.assign({_plat:p},c)); }); });
+    return out;
   }
   function norm(s){
     return String(s||'').toLowerCase().replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
@@ -1074,26 +1094,34 @@ document.addEventListener('DOMContentLoaded',function(){
     return hit>=Math.ceil(qt.length*0.6);
   }
   function filtered(){
-    var list=sortedList();
+    var list;
+    if(selectedPl.size){
+      // فيديوهات القوائم المختارة بترتيبها (من يوتيوب وفيسبوك)
+      var byId={}; allVisible().forEach(function(c){ byId[c.id]=c; });
+      var seen={}; list=[];
+      playlists().forEach(function(pl){ if(selectedPl.has(pl.id)) (pl.itemIds||[]).forEach(function(i){ if(byId[i] && !seen[i]){ seen[i]=1; list.push(byId[i]); } }); });
+    } else list=sortedList();
     if(contentQuery){
       list=list.filter(function(c){
         return fuzzyMatch(contentQuery, [c.id,c.title,c.description,c.videoUrl||c.url].join(' '));
       });
     }
-    if(!selectedPl.size) return list;
-    var ids=new Set();
-    playlists().forEach(function(pl){ if(selectedPl.has(pl.id)) (pl.itemIds||[]).forEach(function(i){ids.add(i);}); });
-    return list.filter(function(c){return ids.has(c.id);});
+    return list;
   }
   function renderFilters(){
     var pls=playlists(), bar=document.getElementById('plFilters');
-    if(!pls.length){ bar.innerHTML=''; return; }
-    bar.innerHTML='<div class="small fw-bold mb-2 text-muted">قوائم التشغيل</div>'+
+    var vis={}; allVisible().forEach(function(c){ vis[c.id]=1; });
+    var head='<div class="pl-head"><i class="fas fa-list"></i> قوائم التشغيل <span class="pl-count">'+pls.length+'</span></div>';
+    if(!pls.length){ bar.innerHTML=head+'<div class="pl-empty">لا توجد قوائم تشغيل بعد</div>'; return; }
+    bar.innerHTML=head+
       '<label class="filter-chip '+(selectedPl.size===0?'on':'')+'"><input type="checkbox" id="plAll" '+(selectedPl.size===0?'checked':'')+'> الكل</label>'+
       pls.map(function(pl){
         var on=selectedPl.has(pl.id);
-        return '<label class="filter-chip '+(on?'on':'')+'"><input type="checkbox" data-pl="'+esc(pl.id)+'" '+(on?'checked':'')+'> '+esc(pl.title||pl.name||'')+'</label>';
+        var n=(pl.itemIds||[]).filter(function(i){return vis[i];}).length;
+        return '<div class="pl-row"><label class="filter-chip '+(on?'on':'')+'"><input type="checkbox" data-pl="'+esc(pl.id)+'" '+(on?'checked':'')+'> '+esc(pl.title||pl.name||'')+'<span class="pl-n">'+n+'</span></label>'+
+          '<button type="button" class="pl-open-btn" data-plopen="'+esc(pl.id)+'" title="فتح القائمة"><i class="fas fa-list-ul"></i> فتح القائمة</button></div>';
       }).join('');
+    bar.querySelectorAll('[data-plopen]').forEach(function(b){ b.onclick=function(){ openPlaylist(b.getAttribute('data-plopen')); }; });
     var all=document.getElementById('plAll');
     if(all) all.onchange=function(){ if(all.checked){ selectedPl.clear(); } page=1; renderFilters(); render(); };
     bar.querySelectorAll('[data-pl]').forEach(function(inp){
@@ -1104,9 +1132,21 @@ document.addEventListener('DOMContentLoaded',function(){
       };
     });
   }
+  function openPlaylist(id){
+    var pl=playlists().find(function(x){return x.id===id;}); if(!pl) return;
+    var byId={}; allVisible().forEach(function(c){ byId[c.id]=c; });
+    var vids=(pl.itemIds||[]).map(function(i){return byId[i];}).filter(Boolean);
+    var rows=vids.length ? vids.map(function(c,i){
+      var b=c._plat==='youtube'?'<span class="plat-badge plat-yt" style="position:static"><i class="fab fa-youtube"></i></span>':'<span class="plat-badge plat-fb" style="position:static"><i class="fab fa-facebook"></i></span>';
+      return '<div class="glass-row pl-vrow"><span class="pl-vnum">'+(i+1)+'</span>'+b+'<span class="pl-vtitle">'+esc(c.title||'بدون عنوان')+'</span>'+
+        (c.videoUrl||c.url?'<button type="button" class="btn btn-sm btn-primary-custom text-white" data-plvid="'+esc(c.videoUrl||c.url)+'">فتح المحتوى</button>':'')+'</div>';
+    }).join('') : '<div class="text-muted small">لا فيديوهات في القائمة دي</div>';
+    glassModal((pl.title||pl.name||'قائمة تشغيل')+' — '+vids.length+' فيديو', '<div class="pl-vlist">'+rows+'</div>');
+    setTimeout(function(){ document.querySelectorAll('[data-plvid]').forEach(function(b){ b.onclick=function(){ window.open(b.getAttribute('data-plvid'),'_blank'); }; }); },30);
+  }
   function tile(c){
     var th=c.thumbUrl?driveView(c.thumbUrl):(c.imageUrl?driveView(c.imageUrl):'');
-    var badge=plat==='youtube' ? '<span class="plat-badge plat-yt"><i class="fab fa-youtube"></i> يوتيوب</span>' : '<span class="plat-badge plat-fb"><i class="fab fa-facebook"></i> فيسبوك</span>';
+    var badge=(c._plat||plat)==='youtube' ? '<span class="plat-badge plat-yt"><i class="fab fa-youtube"></i> يوتيوب</span>' : '<span class="plat-badge plat-fb"><i class="fab fa-facebook"></i> فيسبوك</span>';
     return '<div class="col-md-6 col-lg-4"><div class="content-tile">'+
       '<div class="thumb" style="'+(th?"background-image:url('"+th.replace(/'/g,"%27")+"')":'')+'">'+badge+'</div>'+
       '<div class="body"><div class="title">'+esc(c.title)+'</div><div class="btns">'+
@@ -1117,7 +1157,12 @@ document.addEventListener('DOMContentLoaded',function(){
   function render(){
     var list=filtered();
     var pg=paginate(list, page, PER); page=pg.page;
-    document.getElementById('grid').innerHTML=pg.items.map(tile).join('')||'<div class="col-12 text-muted">لا محتوى</div>';
+    var selBar='';
+    if(selectedPl.size){
+      var names=playlists().filter(function(pl){return selectedPl.has(pl.id);}).map(function(pl){return esc(pl.title||pl.name||'');});
+      selBar='<div class="col-12"><div class="pl-sel-bar"><i class="fas fa-list"></i> '+names.join(' ، ')+' — '+list.length+' فيديو'+(contentQuery?' (نتائج البحث داخل القائمة)':'')+'</div></div>';
+    }
+    document.getElementById('grid').innerHTML=selBar+(pg.items.map(tile).join('')||'<div class="col-12 text-muted">لا فيديوهات في القائمة دي</div>');
     document.querySelectorAll('[data-openvid]').forEach(function(b){ b.onclick=function(){ window.open(b.getAttribute('data-openvid'),'_blank'); }; });
     document.querySelectorAll('[data-info]').forEach(function(b){ b.onclick=function(){
       var found=findById(b.getAttribute('data-info')); if(!found) return;
@@ -1137,6 +1182,9 @@ document.addEventListener('DOMContentLoaded',function(){
   if(cs){ var st=null; cs.addEventListener('input',function(){
     clearTimeout(st); st=setTimeout(function(){ contentQuery=cs.value; page=1; render(); },180);
   }); }
+  var plTg=document.getElementById('plToggle');
+  if(plTg) plTg.onclick=function(){ var b=document.getElementById('plFilters'); b.classList.toggle('open'); plTg.classList.toggle('is-open'); };
+  var qpl=q('pl'); if(qpl) selectedPl.add(qpl);
   renderFilters(); render();
   var autoId=q('id');
   if(autoId){ var found=findById(autoId); if(found&&found.item&&found.item.videoUrl){ window.open(found.item.videoUrl,'_blank'); } }
