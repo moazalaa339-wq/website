@@ -42,7 +42,7 @@
 <script id="SITE_DATA_BLOCK">
 window.SITE_DATA = {
   "version": 3,
-  "updatedAt": "2026-12-07T18:54:02.312Z",
+  "updatedAt": "2026-12-08T16:31:51.519Z",
   "site": {
     "name": "كودك في الهواء",
     "brand": "كودك في الهواء",
@@ -245,6 +245,17 @@ window.SITE_DATA = {
         "files": [],
         "createdAt": "2026-12-07T18:44:38.863Z",
         "status": "visible"
+      },
+      {
+        "id": "fb-evrsbum",
+        "title": "الحلقه 2# في كورس تصميم وبرمجه لعبه اوفلاين او اونلاين من الهاتف او من الكمبيوتر  عنوان الحلقه: انشاء صفحه الايقاف وشرح برمجه الاتصال بين الملفات البرمجيه (pause menu-conncetion)",
+        "description": ".",
+        "videoUrl": "https://www.facebook.com/share/v/1HAjKw9BGK/",
+        "url": "https://www.facebook.com/share/v/1HAjKw9BGK/",
+        "thumbUrl": "https://drive.google.com/file/d/1CEu7mSS0F5J0JdRq_fLxEe3Irwm1s0xt/view?usp=sharing",
+        "files": [],
+        "createdAt": "2026-12-08T16:31:47.120Z",
+        "status": "visible"
       }
     ],
     "youtube": []
@@ -255,7 +266,8 @@ window.SITE_DATA = {
       "title": "كورس التصميم والبرمجه",
       "name": "كورس التصميم والبرمجه",
       "itemIds": [
-        "fb-4q7yibz"
+        "fb-4q7yibz",
+        "fb-evrsbum"
       ],
       "active": true,
       "plat": "facebook"
@@ -1040,5 +1052,81 @@ document.addEventListener('DOMContentLoaded', function(){ initChrome(); });
   });
 })();
 
+</script>
+<script id="float-guard">
+/* FLOAT-GUARD v1: يخفي الأزرار العائمة عند فتح أي نافذة/فلتر/قائمة، ويطويها في الموبايل */
+(function(){
+  if(window.__fgInit) return; window.__fgInit = 1;
+  var root = document.documentElement, mq = window.matchMedia('(max-width:900px)');
+  var STACKS = '#floatBL,#floatBR,.float-stack-bl,.float-stack-br';
+  var OVER = '.glass-modal-backdrop.open,.consent-overlay.open,.dl-modal-bg.open,.modal.show,.offcanvas.show,'+
+             '.spinner-overlay:not(.d-none),.filter-col.open,#plFilters.open,#navLinks.open,.lightbox.open,.viewer.open';
+  var tg, raf = 0, lastY = window.pageYOffset || 0, dimT = 0;
+  function mk(){
+    if(tg && tg.isConnected) return;
+    tg = document.createElement('button'); tg.type = 'button'; tg.className = 'fg-toggle';
+    tg.setAttribute('aria-label','أزرار التواصل والروابط'); tg.setAttribute('aria-expanded','false');
+    tg.innerHTML = '<i class="fas fa-ellipsis-h fg-i-open"></i><i class="fas fa-times fg-i-close"></i>';
+    tg.addEventListener('click', function(e){ e.stopPropagation(); setOpen(!root.classList.contains('fg-open')); });
+    document.body.appendChild(tg);
+  }
+  function setOpen(v){ root.classList.toggle('fg-open', !!v); if(tg) tg.setAttribute('aria-expanded', v ? 'true':'false'); }
+  function vis(el){
+    var cs = getComputedStyle(el); if(cs.display==='none' || cs.visibility==='hidden') return false;
+    var r = el.getBoundingClientRect(); return r.width>0 && r.height>0;
+  }
+  function overlayOpen(){
+    if(document.body.classList.contains('modal-open')) return true;
+    var n = document.querySelectorAll(OVER);
+    for(var i=0;i<n.length;i++){ if(!n[i].closest(STACKS)) return true; }
+    var d = document.querySelectorAll('[role="dialog"],dialog[open]');
+    for(var j=0;j<d.length;j++){ if(!d[j].closest(STACKS) && vis(d[j])) return true; }
+    return false;
+  }
+  function typing(){
+    var a = document.activeElement, t = a && a.tagName;
+    return !!t && (t==='INPUT' || t==='TEXTAREA' || t==='SELECT' || a.isContentEditable) &&
+           !/^(checkbox|radio|button|submit|range)$/i.test(a.type||'') && mq.matches;
+  }
+  function chipBottom(){
+    var c = document.querySelector('.user-chip');
+    if(c && vis(c)){ var r = c.getBoundingClientRect();
+      if(r.top > window.innerHeight*0.5) return Math.ceil(window.innerHeight - r.top + 10); }
+    return 16;
+  }
+  function update(){
+    raf = 0; mk();
+    var has = !!document.querySelector(STACKS);
+    root.classList.toggle('fg-none', !has);
+    root.classList.toggle('fg-collapsible', mq.matches || !!document.querySelector('.filter-col'));
+    var hide = overlayOpen() || typing();
+    root.classList.toggle('fg-hide', hide);
+    if(hide || !root.classList.contains('fg-collapsible')) setOpen(false);
+    var b = chipBottom() + 'px';
+    if(root.style.getPropertyValue('--fg-bottom') !== b) root.style.setProperty('--fg-bottom', b);
+  }
+  function sched(){ if(!raf) raf = requestAnimationFrame(update); }
+  function init(){
+    mk(); update();
+    new MutationObserver(sched).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden','open']});
+    window.addEventListener('resize', sched, {passive:true});
+    window.addEventListener('focusin', sched); window.addEventListener('focusout', function(){ setTimeout(sched,50); });
+    if(mq.addEventListener) mq.addEventListener('change', sched);
+    window.addEventListener('scroll', function(){
+      var y = window.pageYOffset || 0, down = y > lastY + 6;
+      if(Math.abs(y-lastY) > 6){
+        if(root.classList.contains('fg-open')) setOpen(false);
+        root.classList.toggle('fg-dim', down && y > 120);
+        clearTimeout(dimT); dimT = setTimeout(function(){ root.classList.remove('fg-dim'); }, 1200);
+        lastY = y;
+      }
+    }, {passive:true});
+    document.addEventListener('click', function(e){
+      if(root.classList.contains('fg-open') && !e.target.closest(STACKS+',.fg-toggle')) setOpen(false);
+    });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') setOpen(false); });
+  }
+  if(document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+})();
 </script>
 </body></html>

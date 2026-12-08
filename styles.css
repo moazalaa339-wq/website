@@ -2346,3 +2346,74 @@ img, video, iframe, svg {
   }
   .filter-col.open{ display:block !important; }
 }
+
+/* ===== FLOAT-GUARD v1 — أزرار عائمة هادئة لا تتعارض مع النوافذ والفلاتر وقائمة التشغيل ===== */
+:root{ --fg-bottom:16px; }
+/* الأزرار تحت النافبار والنوافذ دايمًا، وبدون حركة مزعجة */
+html #floatBL, html #floatBR, html .float-stack-bl, html .float-stack-br{
+  z-index:900 !important; gap:8px !important;
+  bottom:calc(var(--fg-bottom) + env(safe-area-inset-bottom,0px)) !important;
+  max-height:calc(100vh - 120px); max-height:calc(100dvh - 120px);
+  transition:opacity .2s ease, transform .25s ease, visibility .2s !important;
+}
+html #floatBL, html .float-stack-bl{ left:max(12px, env(safe-area-inset-left)) !important; }
+html #floatBR, html .float-stack-br{ right:max(12px, env(safe-area-inset-right)) !important; }
+html .float-btn, html .float-intro-wrap .float-btn{
+  width:42px !important; height:42px !important; font-size:.95rem;
+  animation:none !important; opacity:.92;
+  box-shadow:0 3px 10px rgba(0,0,0,.18) !important;
+}
+html .float-btn:hover, html .float-btn:focus-visible{ opacity:1; transform:scale(1.06) !important; }
+html .float-intro-wrap, html .float-hawa-wrap{ animation:none !important; }
+/* الليبلات: تظهر عند المرور/التركيز فقط (على الكمبيوتر) عشان متغطيش المحتوى */
+html .float-intro-label, html .float-hawa-label{
+  font-size:.6rem !important; max-width:120px !important; padding:2px 7px !important;
+  opacity:0; transform:translateY(4px); pointer-events:none; transition:opacity .2s, transform .2s;
+  position:absolute; bottom:calc(100% + 4px); white-space:nowrap;
+}
+html .float-intro-wrap, html .float-hawa-wrap{ position:relative; }
+html .float-intro-wrap:hover .float-intro-label, html .float-intro-wrap:focus-within .float-intro-label,
+html .float-hawa-wrap:hover .float-hawa-label, html .float-hawa-wrap:focus-within .float-hawa-label{ opacity:1; transform:none; }
+
+/* زر الفتح/الإغلاق (يظهر في الموبايل وفي صفحات فيها عمود فلاتر) */
+.fg-toggle{
+  display:none; position:fixed; z-index:901; padding:0; cursor:pointer;
+  left:max(12px, env(safe-area-inset-left));
+  bottom:calc(var(--fg-bottom) + env(safe-area-inset-bottom,0px));
+  width:42px; height:42px; border-radius:50%; align-items:center; justify-content:center;
+  border:1px solid rgba(201,162,39,.55); color:#1a1410; font-size:1rem;
+  background:linear-gradient(145deg,#f0d78c,#c9a227);
+  box-shadow:0 3px 12px rgba(0,0,0,.2); opacity:.9;
+  transition:opacity .2s, transform .25s, visibility .2s;
+}
+.fg-toggle .fg-i-close{ display:none; }
+html.fg-open .fg-toggle .fg-i-open{ display:none; }
+html.fg-open .fg-toggle .fg-i-close{ display:inline; }
+html.fg-collapsible:not(.fg-none) .fg-toggle{ display:flex; }
+html.fg-dim .fg-toggle{ opacity:.35; }
+/* الوضع المطوي: الأزرار مخفية لحد ما المستخدم يفتحها */
+html.fg-collapsible #floatBL, html.fg-collapsible .float-stack-bl{
+  bottom:calc(var(--fg-bottom) + 52px + env(safe-area-inset-bottom,0px)) !important;
+}
+html.fg-collapsible:not(.fg-open) #floatBL, html.fg-collapsible:not(.fg-open) #floatBR,
+html.fg-collapsible:not(.fg-open) .float-stack-bl, html.fg-collapsible:not(.fg-open) .float-stack-br{
+  opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(10px);
+}
+/* في الوضع المفتوح (موبايل) الليبلات تظهر جنب الزر كأنها قائمة صغيرة */
+html.fg-collapsible.fg-open .float-intro-label, html.fg-collapsible.fg-open .float-hawa-label{
+  opacity:1; transform:none; position:absolute; bottom:auto; top:50%; margin-top:-9px; left:calc(100% + 6px);
+}
+/* أي نافذة/فلتر/قائمة مفتوحة أو كيبورد شغال: الأزرار تختفي تمامًا */
+html.fg-hide #floatBL, html.fg-hide #floatBR, html.fg-hide .float-stack-bl, html.fg-hide .float-stack-br,
+html.fg-hide .fg-toggle{
+  opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(12px);
+}
+/* عناصر ثابتة تانية: متتداخلش مع الأزرار */
+.news-show-btn{ left:50% !important; right:auto !important; transform:translateX(-50%); bottom:4.5rem !important; z-index:880 !important; }
+@media (max-width:900px){
+  .toast-gold{ bottom:calc(var(--fg-bottom) + 64px + env(safe-area-inset-bottom,0px)) !important; }
+}
+@media (prefers-reduced-motion:reduce){
+  html #floatBL, html #floatBR, .fg-toggle{ transition:none !important; }
+}
+/* ===== /FLOAT-GUARD ===== */
