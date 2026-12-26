@@ -2417,3 +2417,14 @@ html.fg-hide .fg-toggle{
   html #floatBL, html #floatBR, .fg-toggle{ transition:none !important; }
 }
 /* ===== /FLOAT-GUARD ===== */
+
+/* ترتيب الشريط العلوي */
+.nav-pill .nav-pill-link{white-space:nowrap}
+@media(min-width:1200px){.nav-pill{max-width:min(1180px,96vw)!important}.nav-pill .nav-pill-link{padding:8px 9px!important;font-size:.82rem!important}}
+@media(max-width:1199px){.nav-pill .nav-pill-toggle{display:inline-flex!important}
+.nav-pill .nav-pill-links{display:none!important;position:absolute;top:calc(100% + 8px);left:0;right:0;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px;background:#14121f;border:1px solid #ffb62955;border-radius:18px;max-height:75vh;overflow:auto;z-index:2000}
+.nav-pill .nav-pill-links.open{display:grid!important}.nav-pill .nav-indicator{display:none!important}.nav-pill{position:relative;overflow:visible!important}}
+@media(max-width:1199px){.nav-pill,.nav-pill.open,.nav-pill.is-open{height:58px!important;min-height:0!important}
+.nav-pill .nav-pill-links .nav-pill-link,.nav-pill .nav-pill-links .nav-pill-link i{color:#fff!important;-webkit-text-fill-color:#fff;opacity:1!important}
+.nav-pill .nav-pill-links .nav-pill-link{background:#ffffff14!important;justify-content:center;transform:none!important}
+.nav-pill .nav-pill-links .nav-pill-link.is-active{background:#8a6410!important}}
